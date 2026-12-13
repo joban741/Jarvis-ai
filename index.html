@@ -1,0 +1,192 @@
+jarvis.ai
+index.html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b16;color:#e8f7ff;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{padding:25px 10px}
+h1{color:#00d9ff;font-size:36px;letter-spacing:5px}
+.circle{
+ width:210px;height:210px;border:4px solid #00d9ff;
+ border-radius:50%;margin:35px auto;
+ display:flex;align-items:center;justify-content:center;
+ box-shadow:0 0 30px #00bfff;
+ font-size:55px;color:#00d9ff;
+}
+button{
+ background:#062b43;color:white;border:1px solid #00d9ff;
+ border-radius:12px;padding:15px 22px;margin:7px;
+ font-size:16px;
+}
+button:active{background:#007da8}
+#status{color:#00e5ff;margin:20px}
+#answer{
+ margin:20px auto;padding:18px;max-width:500px;
+ min-height:90px;background:#101d30;
+ border:1px solid #087caa;border-radius:12px;
+}
+input{
+ width:75%;padding:15px;border-radius:10px;
+ border:1px solid #00d9ff;background:#101d30;color:white;
+}
+footer{color:#8295a8;padding:25px;font-size:13px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>J.A.R.V.I.S</h1>
+<p>PERSONAL AI ASSISTANT</p>
+</header>
+
+<div class="circle">◉</div>
+
+<div id="status">JARVIS is ready</div>
+
+<button onclick="startListening()">🎙 START LISTENING</button>
+<button onclick="stopListening()">STOP</button>
+
+<div id="answer">Hello! I am JARVIS. Say Hey JARVIS.</div>
+
+<br><br>
+
+<input id="command" placeholder="Type your command...">
+<button onclick="sendText()">SEND</button>
+
+<footer>JARVIS AI • Punjabi + English</footer>
+
+<script>
+const statusBox=document.getElementById("status");
+const answerBox=document.getElementById("answer");
+const commandBox=document.getElementById("command");
+
+let recognition;
+let listening=false;
+
+function speak(text){
+ answerBox.innerText=text;
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.lang="en-IN";
+ speech.rate=0.95;
+
+ const voices=speechSynthesis.getVoices();
+ const male=voices.find(v=>
+ /david|mark|daniel|ravi/i.test(v.name)
+ );
+ if(male) speech.voice=male;
+
+ speechSynthesis.cancel();
+ speechSynthesis.speak(speech);
+}
+
+function startListening(){
+ const SpeechRecognition=
+ window.SpeechRecognition||window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition){
+  speak("Your browser does not support voice recognition. Please use Chrome.");
+  return;
+ }
+
+ if(recognition) recognition.stop();
+
+ recognition=new SpeechRecognition();
+ recognition.lang="en-IN";
+ recognition.continuous=true;
+ recognition.interimResults=false;
+
+ recognition.onstart=()=>{
+  listening=true;
+  statusBox.innerText="Listening...";
+ };
+
+ recognition.onresult=(event)=>{
+  const last=event.results[event.results.length-1];
+  if(!last.isFinal)return;
+
+  const text=last[0].transcript.toLowerCase();
+  statusBox.innerText="Heard: "+text;
+
+  if(text.includes("hey jarvis")||text.includes("jarvis")){
+   const command=text.replace("hey jarvis","")
+                     .replace("jarvis","").trim();
+   if(command) processCommand(command);
+   else speak("Yes, I am listening. How can I help you?");
+  }
+ };
+
+ recognition.onerror=(event)=>{
+  statusBox.innerText="Microphone error: "+event.error;
+ };
+
+ recognition.onend=()=>{
+  if(listening){
+   try{recognition.start()}catch(e){}
+  }
+ };
+
+ recognition.start();
+}
+
+function stopListening(){
+ listening=false;
+ if(recognition) recognition.stop();
+ statusBox.innerText="Stopped";
+}
+
+function processCommand(text){
+ text=text.toLowerCase();
+
+ if(text.includes("time")){
+  speak("The time is "+new Date().toLocaleTimeString());
+ }
+ else if(text.includes("date")){
+  speak("Today is "+new Date().toDateString());
+ }
+ else if(text.includes("youtube")){
+  speak("Opening YouTube");
+  window.open("https://youtube.com","_blank");
+ }
+ else if(text.includes("google")){
+  speak("Opening Google");
+  window.open("https://google.com","_blank");
+ }
+ else if(text.includes("map")){
+  speak("Opening Google Maps");
+  window.open("https://maps.google.com","_blank");
+ }
+ else if(text.includes("hello")||text.includes("hi")){
+  speak("Hello! How can I help you?");
+ }
+ else{
+  speak("I heard "+text+". Kimi AI is not connected yet.");
+ }
+}
+
+function sendText(){
+ const text=commandBox.value.trim();
+ if(!text)return;
+ processCommand(text);
+ commandBox.value="";
+}
+
+commandBox.addEventListener("keydown",function(e){
+ if(e.key==="Enter")sendText();
+});
+
+speechSynthesis.onvoiceschanged=()=>{};
+
+</script>
+</body>
+</html>
